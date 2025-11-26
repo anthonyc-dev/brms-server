@@ -88,7 +88,7 @@ class DocumentRequestController extends Controller
 
         if ($result['success']) {
             return response()->json([
-                'message' => 'Request rejected and email notified.',
+                'message' => 'Request rejected and email notified..',
             ]);
         } else {
             return response()->json([
