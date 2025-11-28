@@ -26,20 +26,20 @@ class ResidentService
             'nationality' => 'required|string|max:255',
             'religion' => 'required|string|max:255',
             'occupation' => 'required|string|max:255',
-    
+
             // Address Information
             'house_number' => 'required|string|max:255',
             'street' => 'required|string|max:255',
             'zone' => 'required|string|max:255',
             'city' => 'required|string|max:255',
             'province' => 'required|string|max:255',
-    
+
             // Contact Information
             'contact_number' => 'required|string|max:255',
             'email' => 'required|email|unique:residents,email',
 
             'status'  => 'nullable|in:pending,approved,reject',
-    
+
             // Parents Information
             'father_first_name' => 'required|string|max:255',
             'father_middle_name' => 'nullable|string|max:255',
@@ -47,12 +47,24 @@ class ResidentService
             'mother_first_name' => 'required|string|max:255',
             'mother_middle_name' => 'nullable|string|max:255',
             'mother_maiden_name' => 'required|string|max:255',
-    
+
             // Valid ID Upload Information
             'valid_id_path' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
-    
+
         if ($validator->fails()) {
+            throw new ValidationException($validator);
+        }
+
+        // Check if a resident with the same first_name, middle_name, last_name, and birth_date already exists
+        $existingResident = Resident::where('first_name', $data['first_name'])
+            ->where('middle_name', $data['middle_name'])
+            ->where('last_name', $data['last_name'])
+            ->where('birth_date', $data['birth_date'])
+            ->first();
+
+        if ($existingResident) {
+            $validator->errors()->add('first_name', 'A resident with this first name, middle name, last name, and birth date already exists.');
             throw new ValidationException($validator);
         }
     
