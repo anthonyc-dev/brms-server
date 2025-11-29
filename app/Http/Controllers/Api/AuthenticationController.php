@@ -11,6 +11,9 @@ use Illuminate\Validation\ValidationException;
 use App\Models\User;
 use App\Http\Controllers\Services\ResidentService;
 use App\Http\Controllers\Services\AuthService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 class AuthenticationController extends Controller
 {
@@ -26,24 +29,31 @@ class AuthenticationController extends Controller
      */
     public function register(Request $request)
     {
+        DB::beginTransaction();
         try {
-
             $user = $this->authService->register($request->all());
 
             // Add user_id to the request data for resident creation
             $residentData = $request->all();
             $residentData['user_id'] = $user->id;
-            
+
+            // Try to create resident
             $resident = $this->residentService->registerUser($residentData);
-        
+
+            DB::commit();
             return response()->json([
                 'response_code' => 201,
                 'status'        => 'success',
-                'message'       => 'Successfully registered',
+                'message'       => 'Successfully registered. Please check your email to verify your account.',
                 'data_user_list' => $user,
                 'resident'  => $resident,
             ], 201);
         } catch (ValidationException $e) {
+            DB::rollBack();
+            // If resident creation failed, delete the user to prevent orphan users
+            if (isset($user)) {
+                $user->delete();
+            }
             return response()->json([
                 'response_code' => 422,
                 'status'        => 'error',
@@ -51,8 +61,13 @@ class AuthenticationController extends Controller
                 'errors'        => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
-            Log::error('Registration Error: ' . $e->getMessage());
+            DB::rollBack();
+            // If resident creation failed, delete the user to prevent orphan users
+            if (isset($user)) {
+                $user->delete();
+            }
 
+            Log::error('Registration Error: ' . $e->getMessage());
             return response()->json([
                 'response_code' => 500,
                 'status'        => 'error',
@@ -83,6 +98,16 @@ class AuthenticationController extends Controller
 
             /** @var \App\Models\User $user */
             $user = Auth::user();
+
+            // Check if email is verified
+            if (!$user->hasVerifiedEmail()) {
+                Auth::logout();
+                return response()->json([
+                    'response_code' => 403,
+                    'status'        => 'error',
+                    'message'       => 'Please verify your email address.',
+                ], 403);
+            }
             $token = $user->createToken(name: 'authToken')->plainTextToken;
 
             // Get resident status
@@ -465,6 +490,106 @@ class AuthenticationController extends Controller
                 'response_code' => 500,
                 'status'        => 'error',
                 'message'       => 'Failed to get profile',
+            ], 500);
+        }
+    }
+
+    /**
+     * Verify email address.
+     */
+    public function verifyEmail(Request $request)
+    {
+        try {
+            $user = User::findOrFail($request->route('id'));
+
+            // Check if hash is valid
+            if (!hash_equals(sha1($user->getEmailForVerification()), (string) $request->route('hash'))) {
+                return response()->json([
+                    'response_code' => 403,
+                    'status'        => 'error',
+                    'message'       => 'Invalid verification link',
+                ], 403);
+            }
+
+            if ($user->hasVerifiedEmail()) {
+                return response()->json([
+                    'response_code' => 200,
+                    'status'        => 'success',
+                    'message'       => 'Email already verified',
+                ], 200);
+            }
+
+            if ($user->markEmailAsVerified()) {
+                event(new Verified($user));
+            }
+
+            // return response()->json([
+            //     'response_code' => 200,
+            //     'status'        => 'success',
+            //     'message'       => 'Email verified successfully',
+            // ], 200);
+
+            // Redirect to custom thank-you page
+            return view('auth.email_verified');
+
+        } catch (\Exception $e) {
+            Log::error('Email Verification Error: ' . $e->getMessage());
+            return response()->json([
+                'response_code' => 500,
+                'status'        => 'error',
+                'message'       => 'Email verification failed',
+            ], 500);
+        }
+    }
+
+    /**
+     * Resend email verification notification.
+     */
+    public function resendVerificationEmail(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'email' => 'required|email',
+            ]);
+
+            $user = User::where('email', $validated['email'])->first();
+
+            if (!$user) {
+                return response()->json([
+                    'response_code' => 404,
+                    'status'        => 'error',
+                    'message'       => 'User not found',
+                ], 404);
+            }
+
+            if ($user->hasVerifiedEmail()) {
+                return response()->json([
+                    'response_code' => 200,
+                    'status'        => 'success',
+                    'message'       => 'Email already verified',
+                ], 200);
+            }
+
+            $user->sendEmailVerificationNotification();
+
+            return response()->json([
+                'response_code' => 200,
+                'status'        => 'success',
+                'message'       => 'Verification email sent successfully',
+            ], 200);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'response_code' => 422,
+                'status'        => 'error',
+                'message'       => 'Validation failed',
+                'errors'        => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Resend Verification Email Error: ' . $e->getMessage());
+            return response()->json([
+                'response_code' => 500,
+                'status'        => 'error',
+                'message'       => 'Failed to send verification email',
             ], 500);
         }
     }

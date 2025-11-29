@@ -10,6 +10,10 @@ Route::group(['namespace' => 'App\Http\Controllers\API'], function () {
     Route::post('register', 'AuthenticationController@register')->name('register');
     Route::post('login', 'AuthenticationController@login')->name('login');
 
+    // --------------- Email Verification ----------------//
+    Route::get('email/verify/{id}/{hash}', 'AuthenticationController@verifyEmail')->name('verification.verify');
+    Route::post('email/resend', 'AuthenticationController@resendVerificationEmail')->name('verification.resend');
+
     // --------------- Admin Register and Login ----------------//
     Route::post('admin-register', 'AdminController@register')->name('admin-register');
     Route::post('admin-login', 'AdminController@login')->name('admin-login');

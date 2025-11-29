@@ -1,0 +1,14 @@
+Add this at the top with other use statements (after line 11):
+use App\Notifications\VerifyEmailNotification;
+
+Add this method after line 15 (after "use HasApiTokens, HasFactory, Notifiable;"):
+
+    /**
+     * Send the email verification notification.
+     *
+     * @return void
+     */
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new VerifyEmailNotification);
+    }

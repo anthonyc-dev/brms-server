@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Auth\Events\Registered;
 
 class AuthService
 {
@@ -25,6 +26,9 @@ class AuthService
             'email'    => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
+
+        // Send email verification notification
+        event(new Registered($user));
 
         return $user;
     }
