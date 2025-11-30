@@ -1,4 +1,3 @@
-<!-- resources/views/auth/email_verified.blade.php -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +37,7 @@
     <div class="card">
         <h1>Thank You!</h1>
         <p>Your email has been successfully verified.</p>
-        <a href="<?php echo e(url('/')); ?>" class="button">Go to Home</a>
+        <a href="<?php echo e(url('http://localhost:5173')); ?>" class="button">Go to Home</a>
     </div>
 </body>
 </html>

@@ -16,7 +16,7 @@ class EventService
     {
         try {
             // Optionally eager load admin who posted
-            return Event::with('admin')->get();
+            return Event::with('admin')->orderBy('id', 'desc')->get();
         } catch (\Exception $e) {
             return [
                 'error' => 'Failed to fetch events.',

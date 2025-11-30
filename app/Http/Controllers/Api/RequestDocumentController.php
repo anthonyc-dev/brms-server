@@ -152,8 +152,8 @@ class RequestDocumentController extends Controller
     public function index()
     {
         try {
-            $requestDocuments = RequestDocument::all();
-
+            $requestDocuments = RequestDocument::orderBy('id', 'desc')->get();
+    
             return response()->json([
                 'response_code' => 200,
                 'status' => 'success',
@@ -168,7 +168,7 @@ class RequestDocumentController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
-    }
+    }   
 
 }
 

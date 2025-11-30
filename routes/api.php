@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\DocumentRequestController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ResidentController;
 use App\Http\Controllers\Api\FolderController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,13 @@ Route::group(['namespace' => 'App\Http\Controllers\API'], function () {
     Route::post('register', 'AuthenticationController@register')->name('register');
     Route::post('login', 'AuthenticationController@login')->name('login');
 
+    //----------------Report-----------------------//
+    Route::post('entry-report', 'ReportController@store')->name('entry-report');
+    Route::get('report-display', 'ReportController@index')->name('report-display');
+    Route::delete('report-delete/{id}', 'ReportController@destroy')->name('report-delete');
+    Route::delete('deleteByReference/{reference_no}', 'ReportController@destroyByReferenceNo')->name('deleteByReference');
+
+    
     // --------------- Email Verification ----------------//
     Route::get('email/verify/{id}/{hash}', 'AuthenticationController@verifyEmail')->name('verification.verify');
     Route::post('email/resend', 'AuthenticationController@resendVerificationEmail')->name('verification.resend');
