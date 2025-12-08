@@ -1,0 +1,79 @@
+# Dependencies
+/vendor
+/node_modules
+
+# Environment files
+.env
+.env.backup
+.env.production
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+!README.md
+
+# Tests
+/tests
+phpunit.xml
+.phpunit.result.cache
+
+# Storage (will be mounted as volumes)
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+!/storage/logs/.gitkeep
+!/storage/framework/cache/.gitkeep
+!/storage/framework/sessions/.gitkeep
+!/storage/framework/views/.gitkeep
+
+# Bootstrap cache
+/bootstrap/cache/*
+!/bootstrap/cache/.gitkeep
+
+# Build files
+/public/hot
+/public/storage
+/public/build
+
+# Package files
+composer.phar
+package-lock.json
+yarn.lock
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# Docker
+docker-compose.override.yml
+
+# Misc
+.editorconfig
+.eslintrc.js
+.prettierrc
+.stylelintrc
+request.http
+test-email.php
+user_model_update.txt
+test_profile_upload.md
+SWAGGER_DOCS.md
+SWAGGER_SETUP.md
+ZIPARCHIVE_SETUP.md
+API_ROUTES.md
+API_ROUTES_FRONTEND.md
