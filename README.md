@@ -12,11 +12,11 @@ BRMS Server is a backend service designed to manage business rule management sys
 
 ## Technologies Used
 
-- **Primary Language:** (Specify language, e.g., JavaScript, TypeScript, Python, Go)
-- **Frameworks:** (e.g., Express.js, Django, FastAPI)
-- **Database:** (e.g., PostgreSQL, MongoDB)
+- **Primary Language:** PHP
+- **Frameworks:** Laravel 12
+- **Database:** MySQL
 - **External API:** ICL API
-- **Other Tools:** (e.g., Docker, CI/CD)
+- **Other Tools:** CI/CD
 
 ## ICL API Integration
 
