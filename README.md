@@ -27,10 +27,6 @@ Typical use cases include:
 - Validating data using ICL's logic providers
 - Connecting BRMS Server to broader enterprise platforms
 
-**API Endpoints:**
-- You can find example endpoint usage and integration code in the [`api/icl`](api/icl) directory (if applicable).
-- Configuration details for the ICL API, such as access keys or endpoints, should be set in your `.env` file.
-
 For more information about the ICL API, see the official documentation or consult the code comments in the integration files.
 
 ## Getting Started
@@ -61,16 +57,8 @@ Use the BRMS Server REST API to manage rules and interact with the ICL API. Exam
 - `GET /rules/:id` to retrieve rule details
 - `POST /icl/evaluate` to send requests via the ICL API
 
-(Refer to the [API documentation](docs/api.md) for more details.)
-
-## Contributing
-
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
 ## License
 
 This project is licensed under the MIT License.
 
 ---
-
-For questions or feedback, please open an issue in this repository.
