@@ -16,7 +16,7 @@ BRMS Server is a backend service designed to manage business rule management sys
 - **Frameworks:** Laravel 12
 - **Database:** MySQL
 - **External API:** ICL API
-- **Other Tools:** CI/CD
+- **Other Tools:** Docker,CI/CD
 
 ## ICL API Integration
 
